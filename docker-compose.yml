@@ -1,0 +1,50 @@
+version: "3.8"
+
+services:
+  localstack:
+    image: localstack/localstack-pro:latest
+    container_name: localstack-pro
+    ports:
+      - "4566:4566"
+      - "4510-4559:4510-4559"
+    environment:
+      - SERVICES=sqs,ses,rds,lambda,apigateway,cognito-idp
+      - LOCALSTACK_AUTH_TOKEN=ls-HeMi6376-Coni-KOpO-peVo-SASubIxE7175 # IMPORTANT: Ensure this is your actual token
+      - DEBUG=1
+      - DEFAULT_REGION=us-east-1
+      - EAGER_SERVICE_LOADING=1
+      - DATA_DIR=/tmp/localstack/data
+      - LAMBDA_EXECUTOR=local
+      - LAMBDA_RUNTIME_ENVIRONMENT_TIMEOUT=60
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock"
+      - "localstack_data:/var/lib/localstack"
+    networks:
+      - bpn-network
+
+  postgres-db:
+    image: postgres:latest
+    container_name: postgres-db
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_PASSWORD=postgres
+    networks:
+      - bpn-network
+
+  redis:
+    image: redis:latest
+    container_name: redis
+    ports:
+      - "6379:6379"
+    networks:
+      - bpn-network
+
+networks:
+  bpn-network:
+    name: bpn-network
+    external: true
+
+volumes:
+  localstack_data:
+    name: localstack_data
